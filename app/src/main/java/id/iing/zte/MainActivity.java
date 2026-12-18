@@ -4,17 +4,23 @@ import java.net.*;import java.io.*;import java.security.*;import java.security.c
 public class MainActivity extends Activity {
  EditText password; NumberPicker a,b; TextView status; Button read,apply; CheckBox save; String sid; static final String HOST="192.168.0.1", ALIAS="zte-admin";
  void msg(String s){runOnUiThread(()->status.setText(s));}
- TextView label(LinearLayout l,String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);l.addView(t);return t;}
- public void onCreate(Bundle state){super.onCreate(state);ScrollView scroll=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(32,48,32,32);l.setBackgroundColor(0xff111827);scroll.addView(l);setContentView(scroll);
- label(l,"IING-STD ZTE CONTROL",24);label(l,"G5TS • 192.168.0.1 • Lokal",14);
- password=new EditText(this);password.setHint("Password admin ZTE");password.setInputType(129);l.addView(password);
- save=new CheckBox(this);save.setText("Simpan password di Android Keystore");l.addView(save);
- label(l,"2,4 GHz • radio2",20);a=picker(l,5);label(l,"5 GHz • radio5",20);b=picker(l,3);
- label(l,"Batas radio dapat memengaruhi Wi-Fi utama dan tamu.",14);
- read=new Button(this);read.setText("Baca konfigurasi");l.addView(read);apply=new Button(this);apply.setText("Terapkan & verifikasi");l.addView(apply);status=label(l,"Masukkan password admin.",16);
+ int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+ android.graphics.drawable.GradientDrawable bg(int color,int radius){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
+ TextView label(LinearLayout l,String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTypeface(android.graphics.Typeface.create("sans-serif",0));t.setTextColor(0xffe7eef9);l.addView(t);return t;}
+ void gap(LinearLayout l,int h){View v=new View(this);l.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
+ LinearLayout card(LinearLayout l){LinearLayout c=new LinearLayout(this);c.setOrientation(1);c.setPadding(dp(16),dp(14),dp(16),dp(14));c.setBackground(bg(0xff172438,18));l.addView(c,new LinearLayout.LayoutParams(-1,-2));return c;}
+ Button action(LinearLayout l,String s,int color){Button t=new Button(this);t.setText(s);t.setAllCaps(false);t.setTextColor(0xfff1f5ff);t.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));t.setBackground(bg(color,14));l.addView(t,new LinearLayout.LayoutParams(-1,dp(48)));return t;}
+ public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(0xff0b1423);getWindow().setNavigationBarColor(0xff0b1423);ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(0xff0b1423);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(20),dp(20),dp(20),dp(24));l.setFocusableInTouchMode(true);scroll.addView(l);setContentView(scroll);
+ TextView brand=label(l,"IING-STD   /   NETWORK",12);brand.setTextColor(0xff38bdf8);gap(l,6);label(l,"ZTE Control",30).setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));label(l,"G5TS  •  192.168.0.1  •  Akses lokal",13).setTextColor(0xff9eb1c9);gap(l,20);
+ LinearLayout auth=card(l);label(auth,"Akses administrator",16);password=new EditText(this);password.setHint("Password admin ZTE");password.setInputType(129);password.setSingleLine(true);password.setTypeface(android.graphics.Typeface.create("sans-serif",0));password.setTextColor(Color.WHITE);auth.addView(password);save=new CheckBox(this);save.setText("Ingat password");save.setTextColor(0xffcbd5e1);save.setTypeface(android.graphics.Typeface.create("sans-serif",0));auth.addView(save);gap(l,16);
+ label(l,"BATAS PERANGKAT",12).setTextColor(0xff9eb1c9);gap(l,8);
+ LinearLayout c=card(l);label(c,"2,4 GHz",22);label(c,"radio2  •  Maksimum client",13).setTextColor(0xff9eb1c9);a=picker(c,5);gap(l,10);
+ c=card(l);label(c,"5 GHz",22);label(c,"radio5  •  Maksimum client",13).setTextColor(0xff9eb1c9);b=picker(c,3);gap(l,12);
+ label(l,"Batas radio dapat memengaruhi Wi-Fi utama dan tamu.",12).setTextColor(0xff9eb1c9);gap(l,14);
+ apply=action(l,"Terapkan & verifikasi",0xff0369a1);gap(l,8);read=action(l,"Baca konfigurasi",0xff24364e);gap(l,16);c=card(l);label(c,"STATUS KONFIGURASI",12).setTextColor(0xff38bdf8);gap(c,6);status=label(c,"Masukkan password admin.",15);gap(l,12);label(l,"IING-STD  •  v1.1",12).setTextColor(0xff9eb1c9);
  read.setOnClickListener(v->work(false));apply.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Wi-Fi mungkin restart sesaat. Terapkan "+a.getValue()+" / "+b.getValue()+" client?").setNegativeButton("Batal",null).setPositiveButton("Terapkan",(d,w)->work(true)).show());
  try{String p=load();if(p!=null){password.setText(p);save.setChecked(true);work(false);}}catch(Exception e){msg("Masukkan ulang password.");}}
- NumberPicker picker(LinearLayout l,int n){NumberPicker p=new NumberPicker(this);p.setMinValue(1);p.setMaxValue(32);p.setValue(n);p.setWrapSelectorWheel(false);l.addView(p);return p;}
+ NumberPicker picker(LinearLayout l,int n){NumberPicker p=new NumberPicker(this);p.setMinValue(1);p.setMaxValue(32);p.setValue(n);p.setWrapSelectorWheel(false);p.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(100),dp(104));lp.gravity=Gravity.CENTER_HORIZONTAL;l.addView(p,lp);return p;}
  javax.crypto.SecretKey key()throws Exception{KeyStore k=KeyStore.getInstance("AndroidKeyStore");k.load(null);if(!k.containsAlias(ALIAS)){KeyGenerator g=KeyGenerator.getInstance("AES","AndroidKeyStore");g.init(new KeyGenParameterSpec.Builder(ALIAS,3).setBlockModes("GCM").setEncryptionPaddings("NoPadding").build());g.generateKey();}return (javax.crypto.SecretKey)k.getKey(ALIAS,null);}
  void store(String p)throws Exception{Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,key());getPreferences(0).edit().putString("iv",Base64.encodeToString(c.getIV(),2)).putString("pw",Base64.encodeToString(c.doFinal(p.getBytes("UTF-8")),2)).apply();}
  String load()throws Exception{String p=getPreferences(0).getString("pw",null);if(p==null)return null;Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,key(),new GCMParameterSpec(128,Base64.decode(getPreferences(0).getString("iv",""),2)));return new String(c.doFinal(Base64.decode(p,2)),"UTF-8");}
